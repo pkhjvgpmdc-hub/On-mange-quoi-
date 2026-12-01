@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#202020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="On mange quoi ?">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>On mange quoi ?</title>
+<style>
+:root{color-scheme:dark;--bg:#151515;--panel:#222;--line:#393939;--text:#f6f6f6;--muted:#aaa;--accent:#e0a13b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:620px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+button{width:100%;border:0;border-radius:16px;padding:20px 14px;background:var(--accent);color:#171717;font-size:21px;font-weight:800;cursor:pointer}
+#results{display:grid;gap:12px;margin-top:18px}
+details{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:17px 15px;cursor:pointer;font-weight:650}
+summary::-webkit-details-marker{display:none}.num{color:var(--muted);flex:none}.meal{flex:1}.plus{color:var(--muted);font-size:20px}
+.ingredients{padding:0 16px 16px;border-top:1px solid var(--line)}.ingredients h3{font-size:14px;margin:14px 0 8px}.ingredients ul{padding-left:20px;margin:0;line-height:1.7;color:#e5e5e5}
+</style>
+</head>
+<body><main>
+<button id="pick">On mange quoi ?</button>
+<div id="results" aria-live="polite"></div>
+</main>
+<script>
+const data={
+formats:["Pâtes","Gratin","Risotto","Lasagnes","Cannellonis","Raviolis","Gnocchis","Wok","Curry","Bowl","Salade composée","Tarte salée","Quiche","Pizza","Galette","Wrap","Quesadillas","Burrito","Tacos","Burger","Sandwich chaud","Parmentier","Hachis","Poêlée","Cocotte","Brochettes","Papillote","Poisson au four","Viande mijotée","Soupe-repas","Chili","Paella","Couscous","Tajine","Boulettes","Keftas","Fajitas","Poke bowl","Nouilles sautées","Riz sauté","Aubergines farcies","Courgettes farcies","Tomates farcies","Crêpes salées","Feuilleté","Frittata","Omelette garnie","Flan salé","Grillade","Buddha bowl"],
+proteins:["poulet","dinde","bœuf","veau","porc","agneau","canard","lapin","jambon","lardons","chorizo","saucisse","merguez","bacon","steak haché","boulettes de bœuf","boulettes de poulet","crevettes","saumon","thon","cabillaud","colin","lieu noir","truite","dorade","maquereau","moules","calamars","œufs","tofu","tempeh","pois chiches","lentilles","haricots rouges","haricots blancs","pois cassés","fèves","seitan","fromage de chèvre","mozzarella","halloumi","ricotta","feta","parmesan","comté","reblochon","camembert","roquefort","gorgonzola","sans viande"],
+vegetables:["champignons","courgettes","aubergines","poivrons","épinards","brocolis","chou-fleur","carottes","poireaux","oignons","échalotes","ail","tomates","tomates séchées","petits pois","haricots verts","asperges","potimarron","butternut","potiron","patate douce","pommes de terre","chou rouge","chou blanc","kale","fenouil","céleri","navets","panais","betteraves","maïs","avocat","concombre","roquette","endives","artichauts","blettes","radis","pousses de soja","pak choï","germes de haricot mungo","cœurs de palmier","olives","câpres","citrouille","châtaignes","courge spaghetti","oignons rouges","poivrons doux"],
+sauces:["à la crème","à la tomate","à la moutarde","au curry","au lait de coco","au pesto","à l'ail et au citron","à la provençale","à la béchamel","au paprika fumé","à la sauce soja","teriyaki","à la cacahuète","au bleu","au vin blanc","au poivre","à la sauce barbecue","à la harissa douce","au yaourt et aux herbes","au parmesan","au miel et à la moutarde","à l'orientale","à l'indienne","à la mexicaine","à la thaïlandaise","à la méditerranéenne","au citron confit","au gingembre","à la tomate et au basilic","à la crème de champignons","au roquefort","à la sauce arrabbiata","à la carbonara","à la bolognaise","au beurre de sauge","à la crème d'épinards","au sésame","à l'orange","au miso","à la sauce vierge"],
+starches:["riz","pâtes","pommes de terre","semoule","quinoa","boulgour","blé","nouilles","polenta","lentilles","haricots blancs","purée","patates douces","pain pita","tortillas","couscous perlé","sarrasin","riz complet","gnocchis","pommes grenailles"]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sauceIngredients=[
+[/crème/,"crème fraîche"],[/tomate/,"tomates ou coulis de tomate"],[/moutarde/,"moutarde"],[/curry/,"curry en poudre"],[/coco/,"lait de coco"],[/pesto/,"pesto"],[/citron/,"citron"],[/béchamel/,"beurre, farine et lait"],[/paprika/,"paprika fumé"],[/soja/,"sauce soja"],[/teriyaki/,"sauce teriyaki"],[/cacahuète/,"beurre de cacahuète"],[/bleu/,"fromage bleu"],[/vin blanc/,"vin blanc"],[/poivre/,"poivre"],[/barbecue/,"sauce barbecue"],[/harissa/,"harissa"],[/yaourt/,"yaourt et herbes fraîches"],[/parmesan/,"parmesan"],[/miel/,"miel"],[/gingembre/,"gingembre"],[/roquefort/,"roquefort"],[/arrabbiata/,"piment"],[/carbonara/,"œufs, parmesan et lardons"],[/bolognaise/,"tomates, oignon et herbes"],[/sésame/,"huile et graines de sésame"],[/miso/,"pâte miso"]];
+function getIngredients(m){
+ let a=[m.p,m.v,m.a];let extra=sauceIngredients.find(x=>x[0].test(m.s));if(extra)a.push(extra[1]);
+ if(!["œufs","tofu","tempeh","pois chiches","lentilles","haricots rouges","haricots blancs","pois cassés","fèves","seitan","sans viande"].includes(m.p))a.push("huile d'olive");
+ a.push("sel","poivre");
+ if(["Gratin","Lasagnes","Cannellonis","Quiche","Tarte salée","Feuilleté"].includes(m.f))a.push("fromage râpé");
+ if(["Pâtes","Lasagnes","Cannellonis","Raviolis","Gnocchis"].includes(m.f))a.push("herbes aromatiques");
+ return [...new Set(a)];
+}
+document.getElementById("pick").addEventListener("click",()=>{
+ const chosen=new Map();
+ while(chosen.size<5){
+  const m={f:pick(data.formats),p:pick(data.proteins),v:pick(data.vegetables),s:pick(data.sauces),a:pick(data.starches)};
+  if(["Pizza","Tarte salée","Quiche","Feuilleté","Crêpes salées","Frittata","Omelette garnie"].includes(m.f)&&["riz","pâtes","nouilles","quinoa","boulgour"].includes(m.a))continue;
+  if(["Nouilles sautées","Riz sauté","Paella","Risotto"].includes(m.f)&&["pâtes","nouilles","riz","couscous perlé"].includes(m.a))continue;
+  chosen.set(Object.values(m).join("|"),m);
+ }
+ const out=document.getElementById("results");out.replaceChildren();
+ [...chosen.values()].forEach((m,i)=>{
+  const d=document.createElement("details"),s=document.createElement("summary"),n=document.createElement("span"),name=document.createElement("span"),plus=document.createElement("span"),body=document.createElement("div"),h=document.createElement("h3"),ul=document.createElement("ul");
+  n.className="num";n.textContent=(i+1)+".";
+  name.className="meal";name.textContent=`${m.f} de ${m.p} et ${m.v} ${m.s} avec ${m.a}`;
+  plus.className="plus";plus.textContent="+";
+  s.append(n,name,plus);body.className="ingredients";h.textContent="Ingrédients";
+  getIngredients(m).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.append(li)});
+  body.append(h,ul);d.append(s,body);d.addEventListener("toggle",()=>plus.textContent=d.open?"−":"+");out.append(d);
+ });
+});
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
